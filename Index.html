@@ -1,0 +1,692 @@
+DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>ED Capnography Quick Guide | Bedside Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --bg-app: #090e17;
+      --bg-surface: #111827;
+      --bg-card: #161f32;
+      --bg-card-hover: #1c273f;
+      --border: #26334d;
+      --border-bright: #374a6e;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --capno-green: #10b981;
+      --capno-green-dim: rgba(16, 185, 129, 0.14);
+      --capno-glow: rgba(16, 185, 129, 0.35);
+      --alert-red: #f43f5e;
+      --alert-red-dim: rgba(244, 63, 94, 0.14);
+      --warn-amber: #f59e0b;
+      --warn-amber-dim: rgba(245, 158, 11, 0.14);
+      --info-cyan: #06b6d4;
+      --info-cyan-dim: rgba(6, 182, 212, 0.14);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #121d33 0%, var(--bg-app) 45%);
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Sticky Header & Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 14, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pulse-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--capno-green-dim);
+      border: 1px solid var(--capno-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--capno-green);
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 0 12px var(--capno-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-title span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .qr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--capno-green);
+      color: #032219;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .qr-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .qr-btn:active {
+      transform: scale(0.96);
+    }
+
+    .nav-strip {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover, .nav-pill.active {
+      background: var(--capno-green-dim);
+      border-color: var(--capno-green);
+      color: var(--capno-green);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Quick Vitals Strip */
+    .vitals-banner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .vital-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .vital-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .vital-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 2px 0;
+      color: var(--capno-green);
+    }
+
+    .vital-val.warn { color: var(--warn-amber); }
+    .vital-val.cyan { color: var(--info-cyan); }
+
+    .vital-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    /* Section Headers */
+    section {
+      scroll-margin-top: 105px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .section-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      color: var(--capno-green);
+    }
+
+    /* Indications Grid */
+    .indications-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .ind-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ind-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ind-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .tag-red { background: var(--alert-red-dim); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+    .tag-amber { background: var(--warn-amber-dim); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .tag-green { background: var(--capno-green-dim); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .tag-cyan { background: var(--info-cyan-dim); color: #67e8f9; border: 1px solid rgba(6,182,212,0.35); }
+
+    .ind-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .ind-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .ind-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--capno-green);
+      font-weight: 700;
+    }
+
+    /* Normal Waveform Interactive Card */
+    .monitor-panel {
+      background: #060a11;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.75);
+    }
+
+    .monitor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+    }
+
+    .monitor-lead {
+      color: var(--capno-green);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .blink-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--capno-green);
+      box-shadow: 0 0 8px var(--capno-green);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .svg-wrap {
+      width: 100%;
+      background-image:
+        linear-gradient(to right, rgba(38, 51, 77, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(38, 51, 77, 0.25) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid #1a2438;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .phase-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .phase-btn.active {
+      background: var(--capno-green-dim);
+      border-color: var(--capno-green);
+      color: var(--capno-green);
+    }
+
+    .phase-detail {
+      margin-top: 10px;
+      background: var(--bg-card);
+      border-left: 3px solid var(--capno-green);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .phase-detail strong {
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Filter Bar for Abnormal Waveforms */
+    .filter-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--capno-green);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--text-main);
+      color: var(--bg-app);
+      border-color: var(--text-main);
+    }
+
+    /* Abnormal Waveform Cards */
+    .waveform-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .wf-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .wf-card:hover {
+      border-color: var(--border-bright);
+    }
+
+    .wf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .wf-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .wf-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .wf-svg-box {
+      background: #060a11;
+      border: 1px solid #1e293b;
+      border-radius: var(--radius-md);
+      padding: 6px;
+      background-image:
+        linear-gradient(to right, rgba(38, 51, 77, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(38, 51, 77, 0.2) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .wf-section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .wf-text {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .wf-action {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      color: #d1fae5;
+    }
+
+    .wf-action strong {
+      color: var(--capno-green);
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    /* Troubleshooting DOPES + Pearl */
+    .pearl-box {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .pearl-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #fda4af;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .pearl-box p {
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .dopes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dope-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dope-item.checked {
+      opacity: 0.55;
+      border-color: var(--capno-green);
+    }
+
+    .dope-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--warn-amber-dim);
+      border: 1px solid var(--warn-amber);
+      color: var(--warn-amber);
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dope-item.checked .dope-letter {
+      background: var(--capno-green-dim);
+      border-color: var(--capno-green);
+      color: var(--capno-green);
+    }
+
+    .dope-content h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dope-content p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* QR Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-card h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .modal-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 12px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .qr-caption {
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-top: 8px;
+      letter-spacing:
