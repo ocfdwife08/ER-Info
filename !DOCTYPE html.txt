@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESI Triage Simulator — ED Clinical Competency Trainer</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --esi-1: #dc2626;
+      --esi-1-bg: #fef2f2;
+      --esi-2: #ea580c;
+      --esi-2-bg: #fff7ed;
+      --esi-3: #d97706;
+      --esi-3-bg: #fffbeb;
+      --esi-4: #16a34a;
+      --esi-4-bg: #f0fdf4;
+      --esi-5: #2563eb;
+      --esi-5-bg: #eff6ff;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: #ef4444;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .brand span {
+      font-size: 12px;
+      color: #94a3b8;
+      display: block;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+    /* Container */
+    .container {
+      max-width: 1060px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+
+    /* Start Screen */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+    .hero-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .mode-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mode-card:hover {
+      border-color: var(--primary);
+      background: #f0f9ff;
+      transform: translateY(-2px);
+    }
+    .mode-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+    .mode-card h3 { font-size: 17px; margin-bottom: 6px; }
+    .mode-card p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; }
+    .mode-cta {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--primary);
+    }
+
+    /* HUD Bar */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+    }
+    .hud-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .hud-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .timer-pill {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.safe {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    /* EHR Chart */
+    .ehr-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .ehr-grid { grid-template-columns: 1fr; }
+    }
+    .ehr-banner {
+      background: #1e293b;
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .patient-id {
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .domain-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.14);
+      color: #e2e8f0;
+    }
+    .domain-badge.peds { background: #7c3aed; color: #fff; }
+    .domain-badge.trauma { background: #dc2626; color: #fff; }
+    .domain-badge.psych { background: #0d9488; color: #fff; }
+    .domain-badge.med { background: #0284c7; color: #fff; }
+
+    .arrival-tag {
+      background: rgba(255,255,255,0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ehr-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .cc-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .clinical-notes {
+      font-size: 14.5px;
+      color: #1e293b;
+      margin-bottom: 18px;
+    }
+    .clinical-notes p { margin-bottom: 10px; }
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    @media (max-width: 520px) {
+      .meta-row { grid-template-columns: 1fr; }
+    }
+
+    /* Vitals Card */
+    .vitals-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .vital-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .vital-item.abnormal {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .vital-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .vital-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .vital-item.abnormal .vital-val { color: #dc2626; }
+
+    /* ESI Decision Buttons */
+    .decision-panel {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .esi-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 780px) {
+      .esi-buttons { grid-template-columns: 1fr; }
+    }
+    .esi-btn {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .esi-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+    .esi-btn:disabled { cursor: default; opacity: 0.72; }
+    .esi-num {
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .esi-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .esi-1 { border-top: 5px solid var(--esi-1); }
+    .esi-1 .esi-num { color: var(--esi-1); }
+    .esi-1:hover:not(:disabled) { background: var(--esi-1-bg); border-color: var(--esi-1); }
+
+    .esi-2 { border-top: 5px solid var(--esi-2); }
+    .esi-2 .esi-num { color: var(--esi-2); }
+    .esi-2:hover:not(:disabled) { background: var(--esi-2-bg); border-color: var(--esi-2); }
+
+    .esi-3 { border-top: 5px solid var(--esi-3); }
+    .esi-3 .esi-num { color: var(--
