@@ -225,3 +225,189 @@
             <line x1="35" y1="68" x2="625" y2="68" stroke="#10b981" stroke-width="1" stroke-dasharray="4 4" opacity="0.45" />
             <rect id="hl-1" x="40" y="15" width="110" height="165" fill="#10b981" opacity="0.14" rx="4" />
             <rect id="hl-2" x="150" y="15" width="55" height="165" fill="#10b981" opacity="0"
+            <rect id="hl-2" x="150" y="15" width="55" height="165" fill="#10b981" opacity="0" rx="4" />
+            <rect id="hl-3" x="205" y="15" width="215" height="165" fill="#10b981" opacity="0" rx="4" />
+            <rect id="hl-peak" x="402" y="42" width="36" height="45" fill="#06b6d4" opacity="0" rx="18" />
+            <rect id="hl-0" x="420" y="15" width="45" height="165" fill="#10b981" opacity="0" rx="4" />
+            <path d="M 40 175 L 150 175 Q 162 175 168 155 L 195 78 Q 200 66 215 65 L 415 58 Q 422 58 425 70 L 452 175 L 590 175" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="95" y="196" fill="#94a3b8" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle">Phase I</text>
+            <text x="177" y="196" fill="#94a3b8" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle">Phase II</text>
+            <text x="312" y="196" fill="#94a3b8" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle">Phase III (Plateau)</text>
+            <text x="442" y="196" fill="#94a3b8" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle">Phase 0</text>
+            <circle cx="150" cy="175" r="4" fill="#f8fafc" /><text x="143" y="166" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="bold">B</text>
+            <circle cx="205" cy="66" r="4" fill="#f8fafc" /><text x="195" y="54" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="bold">C</text>
+            <circle cx="420" cy="58" r="5" fill="#06b6d4" stroke="#ffffff" stroke-width="1.5" /><text x="425" y="46" fill="#67e8f9" font-family="JetBrains Mono" font-size="11" font-weight="bold">D (EtCO₂)</text>
+            <circle cx="452" cy="175" r="4" fill="#f8fafc" /><text x="458" y="168" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="bold">E</text>
+          </svg>
+        </div>
+        <div class="phase-tabs" role="tablist">
+          <button class="phase-btn active" type="button" data-phase="1">Phase I</button>
+          <button class="phase-btn" type="button" data-phase="2">Phase II</button>
+          <button class="phase-btn" type="button" data-phase="3">Phase III</button>
+          <button class="phase-btn" type="button" data-phase="peak">Peak D</button>
+          <button class="phase-btn" type="button" data-phase="0">Phase 0</button>
+        </div>
+        <div class="phase-detail" id="phaseDetail"><strong>Phase I (A–B): Respiratory Baseline — 0 mmHg</strong>Anatomical dead space gas (trachea/bronchi) exhaled first. Contains no CO₂. If elevated above 0, patient is rebreathing CO₂.</div>
+      </div>
+    </section>
+
+    <section id="abnormal">
+      <div class="section-header"><h2 class="section-title"><span class="section-num">03</span> Abnormal Waveforms &amp; Actions</h2></div>
+      <div class="filter-controls">
+        <input type="search" id="wfSearch" class="search-input" placeholder="Search waveform, cause, or condition (e.g., shark fin, apnea, asthma, ETT)..." />
+        <div class="filter-pills">
+          <button class="filter-pill active" type="button" data-filter="all">All Waveforms (7)</button>
+          <button class="filter-pill" type="button" data-filter="critical">Critical / Immediate</button>
+          <button class="filter-pill" type="button" data-filter="airway">Airway / Vent</button>
+          <button class="filter-pill" type="button" data-filter="perfusion">Perfusion / CPR</button>
+        </div>
+      </div>
+      <div class="waveform-grid" id="waveformGrid">
+        <article class="wf-card" data-category="airway critical" data-keywords="bronchospasm shark fin asthma copd wheezing obstruction kinked tube">
+          <div class="wf-header"><div><h3 class="wf-title">Bronchospasm ("Shark Fin")</h3><div class="wf-subtitle">Slanted Phase II upstroke + loss of flat plateau</div></div><span class="tag tag-amber">Airway</span></div>
+          <div class="wf-svg-box"><svg viewBox="0 0 320 95"><path d="M 10 82 L 45 82 Q 75 75 125 22 L 135 82 L 170 82 Q 200 75 250 22 L 260 82 L 310 82" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div><div class="wf-section-label">Common Causes</div><div class="wf-text">Asthma/COPD exacerbation, anaphylaxis, mucous plugging, or kinked/partially obstructed ETT.</div></div>
+          <div class="wf-action"><strong>Bedside Action</strong>Administer bronchodilators (albuterol/ipratropium), suction ETT, check tube for kinks/biting. Watch shark-fin flatten as bronchospasm resolves.</div>
+        </article>
+        <article class="wf-card" data-category="critical airway" data-keywords="apnea flatline esophageal intubation disconnect ventilator arrest">
+          <div class="wf-header"><div><h3 class="wf-title">Sudden Loss / Flatline (0 mmHg)</h3><div class="wf-subtitle">Abrupt drop to zero after normal or absent trace</div></div><span class="tag tag-red">Emergency</span></div>
+          <div class="wf-svg-box"><svg viewBox="0 0 320 95"><path d="M 10 82 L 25 82 L 35 28 L 95 25 L 105 82 L 310 82" fill="none" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div><div class="wf-section-label">Common Causes</div><div class="wf-text">Esophageal ETT placement, ETT dislodgement, ventilator circuit disconnect, complete airway obstruction, or apnea.</div></div>
+          <div class="wf-action"><strong>Bedside Action</strong>Check patient &amp; pulse immediately. Verify circuit connections, confirm ETT via laryngoscopy; if post-intubation with no waveform, remove ETT &amp; BVM ventilate.</div>
+        </article>
+        <article class="wf-card" data-category="airway critical" data-keywords="hypoventilation sedation oversedation opioid high etco2 respiratory depression">
+          <div class="wf-header"><div><h3 class="wf-title">Hypoventilation (EtCO₂ &gt; 45)</h3><div class="wf-subtitle">Tall, wide waveforms with slow respiratory rate</div></div><span class="tag tag-amber">Sedation Alert</span></div>
+          <div class="wf-svg-box"><svg viewBox="0 0 320 95"><line x1="10" y1="36" x2="310" y2="36" stroke="#10b981" stroke-width="1" stroke-dasharray="3 3" opacity="0.5" /><path d="M 10 82 L 35 82 L 45 14 L 155 12 L 165 82 L 210 82 L 220 14 L 305 12" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div><div class="wf-section-label">Common Causes</div><div class="wf-text">Procedural sedation/opioid oversedation, post-ictal state, neuromuscular weakness, or low vent rate/tidal volume.</div></div>
+          <div class="wf-action"><strong>Bedside Action</strong>Stimulate patient, jaw-thrust/chin-lift, pause sedatives, consider reversal (naloxone/flumazenil), or assist with BVM / increase vent RR.</div>
+        </article>
+        <article class="wf-card" data-category="airway perfusion" data-keywords="hyperventilation low etco2 sepsis dka pe anxiety overbagging">
+          <div class="wf-header"><div><h3 class="wf-title">Hyperventilation / Low EtCO₂ (&lt; 35)</h3><div class="wf-subtitle">Short, narrow waveforms with fast rate</div></div><span class="tag tag-cyan">Assess Cause</span></div>
+          <div class="wf-svg-box"><svg viewBox="0 0 320 95"><line x1="10" y1="32" x2="310" y2="32" stroke="#10b981" stroke-width="1" stroke-dasharray="3 3" opacity="0.5" /><path d="M 10 82 L 25 82 L 30 52 L 65 50 L 70 82 L 90 82 L 95 52 L 130 50 L 135 82 L 155 82 L 160 52 L 195 50 L 200 82 L 220 82 L 225 52 L 260 50 L 265 82 L 310 82" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div><div class="wf-section-label">Common Causes</div><div class="wf-text">Over-aggressive BVM bagging, pain/anxiety, or compensatory hyperventilation (DKA, sepsis, PE, shock).</div></div>
+          <div class="wf-action"><strong>Bedside Action</strong>If bagging manually, slow down to 10–12 breaths/min. If spontaneous, check VBG/lactate/glucose for DKA, sepsis, or PE—do not sedate away compensation.</div>
+        </article>
+        <article class="wf-card" data-category="airway" data-keywords="rebreathing elevated baseline phase 1 dead space bvm valve">
+          <div class="wf-header"><div><h3 class="wf-title">CO₂ Rebreathing (Baseline &gt; 0)</h3><div class="wf-subtitle">Phase I never returns to zero baseline</div></div><span class="tag tag-amber">Equipment</span></div>
+          <div class="wf-svg-box"><svg viewBox="0 0 320 95"><line x1="10" y1="84" x2="310" y2="84" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2" /><path d="M 10 64 L 35 64 L 45 20 L 115 18 L 125 64 L 165 64 L 175 20 L 245 18 L 255 64 L 310 64" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div><div class="wf-section-label">Common Causes</div><div class="wf-text">Faulty expiratory valve on BVM/ventilator, inadequate oxygen flow rate, or excessive mechanical dead space.</div></div>
+          <div class="wf-action"><strong>Bedside Action</strong>Inspect BVM/ventilator expiratory valve, ensure O₂ flow is at least 10–15 L/min on BVM, and minimize excess tubing extensions.</div>
+        </article>
+        <article class="wf-card" data-category="airway" data-keywords="curare cleft paralytic wearing off rocuronium succinylcholine vent dyssynchrony">
+          <div class="wf-header"><div><h3 class="wf-title">Curare Cleft (Plateau Notch)</h3><div class="wf-subtitle">Downward dip in the middle of Phase III plateau</div></div><span class="tag tag-cyan">Ventilator</span></div>
+          <div class="wf-svg-box"><svg viewBox="0 0 320 95"><path d="M 10 82 L 30 82 L 40 24 L 82 23 L 92 48 L 102 23 L 135 22 L 145 82 L 175 82 L 185 24 L 227 23 L 237 48 L 247 23 L 280 22 L 290 82 L 310 82" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div><div class="wf-section-label">Common Causes</div><div class="wf-text">Neuromuscular blockade wearing off; patient making spontaneous inspiratory efforts against ventilator.</div></div>
+          <div class="wf-action"><strong>Bedside Action</strong>Ensure adequate analgesia/sedation first! Re-dose paralytic only if clinically indicated, or transition vent to a spontaneous/assisted mode.</div>
+        </article>
+        <article class="wf-card" data-category="perfusion critical" data-keywords="cpr rosc cardiac arrest resuscitation perfusion pulse check">
+          <div class="wf-header"><div><h3 class="wf-title">CPR &amp; Sudden ROSC Jump</h3><div class="wf-subtitle">Low CPR boxes (~15) jumping sharply to &ge; 35–40</div></div><span class="tag tag-green">ROSC Sign</span></div>
+          <div class="wf-svg-box"><svg viewBox="0 0 320 95"><path d="M 10 82 L 20 82 L 24 62 L 48 62 L 52 82 L 65 82 L 69 62 L 93 62 L 97 82 L 115 82 L 123 18 L 195 16 L 203 82 L 225 82 L 233 18 L 305 16" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div><div class="wf-section-label">Clinical Meaning</div><div class="wf-text">EtCO₂ reflects pulmonary blood flow (cardiac output). A sudden surge indicates restored circulation (ROSC).</div></div>
+          <div class="wf-action"><strong>Bedside Action</strong>Complete current 2-min CPR cycle unless clear signs of life, then check pulse. Avoid hyperventilating post-ROSC (target EtCO₂ 35–45 mmHg).</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <div class="section-header"><h2 class="section-title"><span class="section-num">04</span> Bedside Troubleshooting (DOPES)</h2></div>
+      <div class="pearl-box">
+        <div class="pearl-title">The Oxygenation Trap: SpO₂ ≠ Ventilation</div>
+        <p>A sedated patient on supplemental O₂ can maintain an <strong>SpO₂ of 99% for 3–5 minutes after becoming completely apneic</strong>. Capnography alarms on the <em>very first missed breath</em>—always trust a flat EtCO₂ trace over a normal pulse oximeter.</p>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">Tap items as you check:</p>
+      <div class="dopes-list">
+        <div class="dope-item" onclick="this.classList.toggle('checked')"><div class="dope-letter mono">D</div><div class="dope-content"><h4>Displacement of ETT</h4><p>Check depth at teeth/gums, cuff inflation, and bilateral chest rise. Verify tube is not in right mainstem or dislodged into pharynx.</p></div></div>
+        <div class="dope-item" onclick="this.classList.toggle('checked')"><div class="dope-letter mono">O</div><div class="dope-content"><h4>Obstruction of Tube or Airway</h4><p>Pass a suction catheter for mucus/blood clots, check if patient is biting the tube (insert bite block), and look for shark-fin bronchospasm.</p></div></div>
+        <div class="dope-item" onclick="this.classList.toggle('checked')"><div class="dope-letter mono">P</div><div class="dope-content"><h4>Pneumothorax</h4><p>Assess for unilateral absent breath sounds, hypotension, elevated peak pressures, or tracheal shift. Perform bedside lung ultrasound.</p></div></div>
+        <div class="dope-item" onclick="this.classList.toggle('checked')"><div class="dope-letter mono">E</div><div class="dope-content"><h4>Equipment Failure</h4><p>Disconnect from vent and manually bag with 100% O₂ and inline EtCO₂. Check sample line for moisture/water trap occlusion.</p></div></div>
+        <div class="dope-item" onclick="this.classList.toggle('checked')"><div class="dope-letter mono">S</div><div class="dope-content"><h4>Stacked Breaths (Auto-PEEP)</h4><p>Common in severe asthma/COPD. Disconnect circuit briefly (3–5 sec) to allow full exhalation, then lower respiratory rate.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Emergency Department Clinical Education Reference &bull; Verify institutional protocols for medication dosing &amp; airway management.</footer>
+
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card">
+      <h3 id="qrModalTitle">Scan for ED Capnography Guide</h3>
+      <p>Post at resuscitation bays, sedation carts, or badge cards for instant bedside access.</p>
+      <div class="qr-frame"><div id="qrcode"></div><div class="qr-caption">ED CAPNOGRAPHY QUICK GUIDE</div></div>
+      <div class="url-display mono" id="currentUrlText"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" type="button" id="copyLinkBtn">Copy Link</button>
+        <button class="btn-primary" type="button" onclick="window.print()">Print QR Poster</button>
+      </div>
+      <button class="btn-close" type="button" id="closeQrBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const phaseData = {
+      "1": { title: "Phase I (A–B): Respiratory Baseline — 0 mmHg", desc: "Anatomical dead space gas (trachea/bronchi) exhaled first. Contains no CO₂. If elevated above 0, patient is rebreathing CO₂." },
+      "2": { title: "Phase II (B–C): Expiratory Upstroke", desc: "Rapid rise as alveolar gas mixes with dead space gas. A slanted upstroke ('shark fin') indicates bronchospasm or airway obstruction." },
+      "3": { title: "Phase III (C–D): Alveolar Plateau", desc: "Uniform emptying of CO₂-rich alveolar gas. Nearly flat with slight upward tilt. A downward notch ('curare cleft') indicates spontaneous breathing effort." },
+      "peak": { title: "Point D: End-Tidal CO₂ (EtCO₂) Peak — Normal 35–45 mmHg", desc: "Highest CO₂ concentration at the end of exhalation (typically 2–5 mmHg lower than arterial PaCO₂)." },
+      "0": { title: "Phase 0 (D–E): Inspiratory Downstroke", desc: "Rapid vertical drop back to 0 mmHg as fresh, CO₂-free gas is inhaled." }
+    };
+    const phaseBtns = document.querySelectorAll('.phase-btn');
+    const phaseDetail = document.getElementById('phaseDetail');
+    const highlights = { "1": document.getElementById('hl-1'), "2": document.getElementById('hl-2'), "3": document.getElementById('hl-3'), "peak": document.getElementById('hl-peak'), "0": document.getElementById('hl-0') };
+    phaseBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.phase;
+        phaseBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        Object.entries(highlights).forEach(([k, el]) => { if (el) el.setAttribute('opacity', k === key ? (k === 'peak' ? '0.35' : '0.16') : '0'); });
+        const info = phaseData[key];
+        phaseDetail.innerHTML = `<strong>${info.title}</strong>${info.desc}`;
+      });
+    });
+
+    const searchInput = document.getElementById('wfSearch');
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const wfCards = document.querySelectorAll('.wf-card');
+    let activeFilter = 'all';
+    function filterWaveforms() {
+      const query = searchInput.value.trim().toLowerCase();
+      wfCards.forEach(card => {
+        const categories = card.dataset.category || '';
+        const text = (card.innerText + ' ' + (card.dataset.keywords || '')).toLowerCase();
+        card.style.display = ((activeFilter === 'all' || categories.includes(activeFilter)) && (!query || text.includes(query))) ? 'flex' : 'none';
+      });
+    }
+    searchInput.addEventListener('input', filterWaveforms);
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeFilter = pill.dataset.filter;
+        filterWaveforms();
+      });
+    });
+
+    const qrModal = document.getElementById('qrModal');
+    const openQrBtn = document.getElementById('openQrBtn');
+    const closeQrBtn = document.getElementById('closeQrBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const urlText = document.getElementById('currentUrlText');
+    let qrGenerated = false;
+    openQrBtn.addEventListener('click', () => {
+      const pageUrl = window.location.href;
+      urlText.textContent = pageUrl;
+      qrModal.classList.add('open');
+      if (!qrGenerated && typeof QRCode !== 'undefined') {
+        const qrContainer = document.getElementById('qrcode');
+        qrContainer.innerHTML = '';
+        new QRCode(qrContainer, { text: pageUrl, width: 190, height: 190, colorDark: "#090e17", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+        qrGenerated = true;
+      }
+    });
+    closeQrBtn.addEventListener('click', () => qrModal.classList.remove('open'));
+    qrModal.addEventListener('click', (e) => { if (e.target === qrModal) qrModal.classList.remove('open'); });
+    copyLinkBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(window.location.href); copyLinkBtn.textContent = 'Copied!'; setTimeout(() => { copyLinkBtn.textContent = 'Copy Link'; }, 2000); }
+      catch { copyLinkBtn.textContent = 'Select URL Above'; }
+    });
+  </script>
+</body>
+</html>
