@@ -1,1 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESI Triage Simulator — ED Clinical Competency Trainer</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --esi-1: #dc2626;
+      --esi-1-bg: #fef2f2;
+      --esi-2: #ea580c;
+      --esi-2-bg: #fff7ed;
+      --esi-3: #d97706;
+      --esi-3-bg: #fffbeb;
+      --esi-4: #16a34a;
+      --esi-4-bg: #f0fdf4;
+      --esi-5: #2563eb;
+      --esi-5-bg: #eff6ff;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: #ef4444; color: #fff; font-weight: 800;
+      font-size: 13px; padding: 4px 9px; border-radius: 6px; letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand span { font-size: 12px; color: #94a3b8; display: block; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.1); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.18); padding: 7px 14px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .container { max-width: 1060px; margin: 24px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px;
+    }
+    .hero-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+    .hero-sub { color: var(--text-muted); font-size: 15px; max-width: 720px; margin-bottom: 24px; }
+    .mode-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .mode-card {
+      border: 2px solid var(--border); border-radius: 12px; padding: 20px;
+      background: var(--surface-alt); cursor: pointer; transition: all 0.18s ease;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .mode-card:hover { border-color: var(--primary); background: #f0f9ff; transform: translateY(-2px); }
+    .mode-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; padding: 3px 8px; border-radius: 5px;
+      background: #e0f2fe; color: #0369a1; margin-bottom: 10px; width: fit-content;
+    }
+    .mode-card h3 { font-size: 17px; margin-bottom: 6px; }
+    .mode-card p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; }
+    .mode-cta { font-weight: 700; font-size: 13.5px; color: var(--primary); }
+    .hud {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .hud-group { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .hud-stat { display: flex; flex-direction: column; }
+    .hud-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
+    .hud-val { font-size: 17px; font-weight: 800; color: var(--text); }
+    .timer-pill {
+      background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;
+      padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 15px;
+    }
+    .timer-pill.safe { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .ehr-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .ehr-grid { grid-template-columns: 1fr; } }
+    .ehr-banner {
+      background: #1e293b; color: #fff; padding: 14px 20px;
+      border-radius: 12px 12px 0 0; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .patient-id { font-weight: 700; font-size: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .domain-badge {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 2px 8px; border-radius: 5px; background: rgba(255,255,255,0.14); color: #e2e8f0;
+    }
+    .domain-badge.peds { background: #7c3aed; color: #fff; }
+    .domain-badge.trauma { background: #dc2626; color: #fff; }
+    .domain-badge.psych { background: #0d9488; color: #fff; }
+    .domain-badge.med { background: #0284c7; color: #fff; }
+    .arrival-tag { background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .ehr-body {
+      background: var(--surface); border: 1px solid var(--border); border-top: none;
+      border-radius: 0 0 12px 12px; padding: 20px; box-shadow: var(--shadow);
+    }
+    .section-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 6px; }
+    .cc-box {
+      background: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 14px;
+      border-radius: 6px; font-size: 15px; font-weight: 600; margin-bottom: 18px;
+    }
+    .clinical-notes { font-size: 14.5px; color: #1e293b; margin-bottom: 18px; }
+    .clinical-notes p { margin-bottom: 10px; }
+    .meta-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      padding-top: 14px; border-top: 1px solid var(--border); font-size: 13.5px;
+    }
+    @media (max-width: 520px) { .meta-row { grid-template-columns: 1fr; } }
+    .vitals-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .vitals-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .vital-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .vital-item.abnormal { background: #fef2f2; border-color: #fecaca; }
+    .vital-name { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .vital-val { font-size: 16px; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .vital-item.abnormal .vital-val { color: #dc2626; }
+    .decision-panel {
+      margin-top: 20px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .esi-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 780px) { .esi-buttons { grid-template-columns: 1fr; } }
+    .esi-btn {
+      border: 2px solid var(--border); border-radius: 10px; padding: 14px 12px;
+      background: #fff; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px;
+    }
+    .esi-btn:disabled { cursor: default; opacity: 0.72; }
+    .esi-num { font-size: 16px; font-weight: 900; }
+    .esi-desc { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+    .esi-1 { border-top: 5px solid var(--esi-1); } .esi-1 .esi-num { color: var(--esi-1); }
+    .esi-2 { border-top: 5px solid var(--esi-2); } .esi-2 .esi-num { color: var(--esi-2); }
+    .esi-3 { border-top: 5px solid var(--esi-3); } .esi-3 .esi-num { color: var(--esi-3); }
+    .esi-4 { border-top: 5px solid var(--esi-4); } .esi-4 .esi-num { color: var(--esi-4); }
+    .esi-5 { border-top: 5px solid var(--esi-5); } .esi-5 .esi-num { color: var(--esi-5); }
+    .feedback-box { margin-top: 18px; border-radius: 12px; padding: 20px; border: 2px solid; }
+    .feedback-correct { background: #f0fdf4; border-color: #22c55e; }
+    .feedback-under { background: #fef2f2; border-color: #ef4444; }
+    .feedback-over { background: #fffbeb; border-color: #f59e0b; }
+    .feedback-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .feedback-title { font-size: 18px; font-weight: 800; }
+    .feedback-pill { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; }
+    .pill-correct { background: #dcfce7; color: #166534; }
+    .pill-under { background: #fee2e2; color: #991b1b; }
+    .pill-over { background: #fef3c7; color: #92400e; }
+    .algo-breakdown { background: rgba(255,255,255,0.85); border-radius: 8px; padding: 14px; margin: 12px 0 16px; font-size: 14px; }
+    .algo-breakdown ul { margin-left: 18px; margin-top: 6px; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 8px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 20px 0; }
+    .stat-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+    .stat-big { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .review-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13.5px; }
+    .review-table th, .review-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .review-table th { background: var(--surface-alt); font-weight: 700; color: var(--text-muted); font-size: 12px; text-transform: uppercase; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; max-width: 820px; width: 100%;
+      max-height: 88vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+    .close-btn { background: #f1f5f9; border: none; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+    .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    @media (max-width: 680px) { .ref-grid { grid-template-columns: 1fr; } }
+    .ref-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 13.5px; }
+    .vitals-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    .vitals-table th, .vitals-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+    .hidden { display: none !important; }
+  </style>
+</
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">ED TRIAGE</div>
+    <div>
+      <h1>Emergency Severity Index (ESI) Simulator</h1>
+      <span>Clinical Decision Points A–D, Resource Estimation &amp; Pediatric Danger Zones</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-ghost" onclick="toggleRefModal()">ESI Quick-Reference Guide</button>
+    <button class="btn-ghost" id="quitBtn" onclick="returnHome()">Menu</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- START SCREEN -->
+  <section id="startScreen" class="card">
+    <h2 class="hero-title">Sharpen Your ED Triage Accuracy</h2>
+    <p class="hero-sub">
+      Practice rapid, evidence-based Emergency Severity Index (ESI) leveling across <strong>30 realistic adult, pediatric, trauma, and behavioral health vignettes</strong>. Avoid dangerous under-triage while accurately predicting ED resource utilization.
+    </p>
+
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startGame('standard')">
+        <div>
+          <span class="mode-tag">Recommended</span>
+          <h3>Standard Shift (10 Patients)</h3>
+          <p>Balanced mix of adult, pediatric, trauma, and psychiatric cases. Full algorithmic debriefing after every patient.</p>
+        </div>
+        <div class="mode-cta">Start Standard Shift &rarr;</div>
+      </div>
+
+      <div class="mode-card" onclick="startGame('rush')">
+        <div>
+          <span class="mode-tag" style="background:#fee2e2;color:#b91c1c;">Timed Challenge</span>
+          <h3>Rapid Triage (90s Surge)</h3>
+          <p>Waiting room surge! Triage as many patients as possible in 90 seconds while maintaining zero under-triage errors.</p>
+        </div>
+        <div class="mode-cta">Start Surge Mode &rarr;</div>
+      </div>
+
+      <div class="mode-card" onclick="startGame('all')">
+        <div>
+          <span class="mode-tag" style="background:#dcfce7;color:#15803d;">Comprehensive</span>
+          <h3>Full Case Bank (30 Cases)</h3>
+          <p>Complete all 30 clinical scenarios—including atypical ACS, neonatal fever, button battery ingestion, anticoagulated falls, and psychiatric emergencies.</p>
+        </div>
+        <div class="mode-cta">Start Full Bank &rarr;</div>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:16px;font-size:13.5px;color:var(--text-muted);">
+      <strong style="color:var(--text);">Clinical Competency Focus:</strong>
+      Decision Point A (Immediate Life-Saving Intervention) &bull; Decision Point B (High-Risk, Confusion/Lethargy, Severe Pain/Distress) &bull; Decision Point C (Expected Resource Count: 0, 1, or &ge;2) &bull; Decision Point D (Danger Zone Vitals Upgrade from ESI 3 &rarr; 2).
+    </div>
+  </section>
+
+  <!-- GAMEPLAY SCREEN -->
+  <section id="gameScreen" class="hidden">
+    <div class="hud">
+      <div class="hud-group">
+        <div class="hud-stat">
+          <span class="hud-label">Progress</span>
+          <span class="hud-val" id="hudProgress">1 / 10</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Accuracy</span>
+          <span class="hud-val" id="hudAccuracy">100%</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Streak</span>
+          <span class="hud-val" id="hudStreak">0</span>
+        </div>
+      </div>
+      <div id="timerBox" class="timer-pill safe hidden">01:30</div>
+    </div>
+
+    <div class="ehr-grid">
+      <div>
+        <div class="ehr-banner">
+          <div class="patient-id">
+            <span id="ptHeader">45yo Male</span>
+            <span class="domain-badge" id="ptDomain">Medical</span>
+          </div>
+          <div class="arrival-tag" id="ptArrival">Walk-in</div>
+        </div>
+        <div class="ehr-body">
+          <div class="section-label">Chief Complaint</div>
+          <div class="cc-box" id="ptCC">Chest pain</div>
+
+          <div class="section-label">Triage Assessment &amp; History</div>
+          <div class="clinical-notes" id="ptNotes"></div>
+
+          <div class="meta-row">
+            <div>
+              <div class="section-label">PMH / Medications</div>
+              <div id="ptPMH">None</div>
+            </div>
+            <div>
+              <div class="section-label">Allergies / Pain Score</div>
+              <div id="ptPain">NKDA &bull; Pain: 0/10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vitals-card">
+        <div class="section-label">Initial Triage Vital Signs</div>
+        <div class="vitals-grid" id="vitalsGrid"></div>
+        <div style="margin-top:14px;font-size:12px;color:var(--text-muted);">
+          <em>Tip:</em> Always check Decision Points A &amp; B before counting resources. Danger zone vitals require considering an upgrade from ESI 3 to ESI 2.
+        </div>
+      </div>
+    </div>
+
+    <div class="decision-panel">
+      <div class="section-label">Assign Emergency Severity Index (ESI) Level</div>
+      <div class="esi-buttons">
+        <button class="esi-btn esi-1" onclick="submitAnswer(1)">
+          <span class="esi-num">ESI 1 — Resuscitation</span>
+          <span class="esi-desc">Requires immediate life-saving intervention (airway, emergent meds, hemodynamic support).</span>
+        </button>
+        <button class="esi-btn esi-2" onclick="submitAnswer(2)">
+          <span class="esi-num">ESI 2 — Emergent</span>
+          <span class="esi-desc">High-risk situation, confused/lethargic/disoriented, or severe pain/distress. Should not wait.</span>
+        </button>
+        <button class="esi-btn esi-3" onclick="submitAnswer(3)">
+          <span class="esi-num">ESI 3 — Urgent</span>
+          <span class="esi-desc">Stable vitals, not high-risk, requires <strong>2 or more</strong> different ED resources.</span>
+        </button>
+        <button class="esi-btn esi-4" onclick="submitAnswer(4)">
+          <span class="esi-num">ESI 4 — Less Urgent</span>
+          <span class="esi-desc">Stable, not high-risk, requires exactly <strong>1</strong> ED resource (e.g., X-ray OR labs OR sutures).</span>
+        </button>
+        <button class="esi-btn esi-5" onclick="submitAnswer(5)">
+          <span class="esi-num">ESI 5 — Non-Urgent</span>
+          <span class="esi-desc">Stable, not high-risk, requires <strong>0</strong> ED resources (exam, PO meds, prescription refill).</span>
+        </button>
+      </div>
+
+      <div id="feedbackBox" class="feedback-box hidden">
+        <div class="feedback-header">
+          <div class="feedback-title" id="fbTitle">Correct!</div>
+          <span class="feedback-pill" id="fbPill">Exact Match</span>
+        </div>
+        <p id="fbSummary" style="font-weight:600;margin-bottom:8px;"></p>
+        <div class="algo-breakdown" id="fbBreakdown"></div>
+        <button class="btn-primary" id="nextBtn" onclick="nextCase()">Next Patient &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY SCREEN -->
+  <section id="summaryScreen" class="card hidden">
+    <h2 class="hero-title">Shift Debrief &amp; Triage Performance</h2>
+    <p class="hero-sub" id="summarySubtitle">Review your accuracy, under-triage safety metrics, and case-by-case rationale.</p>
+
+    <div class="summary-grid">
+      <div class="stat-card"><div class="stat-big" id="sumScore" style="color:var(--primary);">80%</div><div class="hud-label">Overall Accuracy</div></div>
+      <div class="stat-card"><div class="stat-big" id="sumUnder" style="color:var(--esi-1);">0</div><div class="hud-label">Under-Triaged (Safety Risk)</div></div>
+      <div class="stat-card"><div class="stat-big" id="sumOver" style="color:var(--esi-3);">1</div><div class="hud-label">Over-Triaged (Resource Strain)</div></div>
+      <div class="stat-card"><div class="stat-big" id="sumStreak" style="color:var(--esi-4);">5</div><div class="hud-label">Best Streak</div></div>
+    </div>
+
+    <div id="coachingTip" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:14px 16px;font-size:14px;margin-bottom:20px;"></div>
+
+    <div style="overflow-x:auto;">
+      <table class="review-table">
+        <thead>
+          <tr><th>Patient</th><th>Domain</th><th>Chief Complaint</th><th>Your ESI</th><th>Correct ESI</th><th>Outcome</th></tr>
+        </thead>
+        <tbody id="reviewTableBody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="returnHome()">Start New Session</button>
+      <button class="btn-ghost" style="color:var(--text);border-color:var(--border);" onclick="toggleRefModal()">Open ESI Reference Guide</button>
+    </div>
+  </section>
+</div>
+
+<!-- ESI QUICK REFERENCE MODAL -->
+<div class="modal-backdrop" id="refModal" onclick="if(event.target===this) toggleRefModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>ESI Algorithm &amp; Resource Quick-Reference</h3>
+      <button class="close-btn" onclick="toggleRefModal()">Close &times;</button>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-box">
+        <h4>Decision Points A &amp; B (ESI 1 &amp; 2)</h4>
+        <ul>
+          <li><strong>ESI 1 (Point A):</strong> Immediate life-saving intervention (airway, BVM, chest tube, defibrillation, shock fluids, naloxone, epinephrine).</li>
+          <li><strong>ESI 2 (Point B):</strong> High-risk situation (ACS, stroke, ectopic, torsion, neonatal fever &lt;28d, neutropenic fever, SI/HI, button battery, anticoagulated head trauma), confusion/lethargy, or severe systemic pain/distress.</li>
+        </ul>
+      </div>
+      <div class="ref-box">
+        <h4>What Counts as an ESI Resource?</h4>
+        <ul>
+          <li><strong>YES (1 each):</strong> Labs (all combined = 1), ECG, X-ray, CT, MRI, US, IV fluids, IV/IM/neb meds, consults, simple procedures.</li>
+          <li><strong>NO (0):</strong> H&amp;P, POC glucose/urine dip, PO meds, tetanus shot, refills, splints/slings/crutches, wound checks, nursemaid's elbow reduction.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ref-box" style="margin-top:16px;">
+      <h4>Decision Point D: Danger Zone Vitals (Consider Upgrade ESI 3 &rarr; 2)</h4>
+      <table class="vitals-table">
+        <thead><tr><th>Age Group</th><th>HR (bpm)</th><th>RR (/min)</th><th>SpO2</th></tr></thead>
+        <tbody>
+          <tr><td>&lt; 3 months</td><td>&gt; 180</td><td>&gt; 50</td><td>&lt; 92%</td></tr>
+          <tr><td>3 mo – 3 yrs</td><td>&gt; 160</td><td>&gt; 40</td><td>&lt; 92%</td></tr>
+          <tr><td>3 – 8 yrs</td><td>&gt; 140</td><td>&gt; 30</td><td>&lt; 92%</td></tr>
+          <tr><td>&gt; 8 yrs &amp; Adult</td><td>&gt; 100</td><td>&gt; 20</td><td>&lt; 92%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const CASES = [
+  { id:1, domain:"Medical", domainClass:"med", patient:"62yo Male", arrival:"Walk-in", cc:"Indigestion and upper back tightness for 45 minutes", notes:["Exertional mid-sternal tightness radiating between shoulder blades; mild diaphoresis.","Skin warm/clammy, lungs clear."], pmh:"HTN, HLD, T2DM • Lisinopril, Atorvastatin", pain:"NKDA • Pain: 6/10", vitals:{hr:"94 bpm",bp:"148/88",rr:"18 /min",spo2:"97% RA",temp:"36.8°C (98.2°F)",abn:[]}, correctEsi:2, pointA:"No immediate resuscitation.", pointB:"HIGH-RISK — Atypical ACS presentation.", resources:"N/A", takeaway:"Atypical ACS with normal vitals is ESI 2." },
+  { id:2, domain:"Medical", domainClass:"med", patient:"24yo Female", arrival:"Walk-in", cc:"Severe RLQ abdominal pain and dizziness", notes:["Sharp RLQ pain radiating to right shoulder tip; lightheaded standing. LMP 7 weeks ago."], pmh:"None", pain:"NKDA • Pain: 8/10", vitals:{hr:"118 bpm",bp:"94/60",rr:"20 /min",spo2:"99% RA",temp:"36.7°C (98.1°F)",abn:["hr","bp"]}, correctEsi:2, pointA:"Alert, no immediate airway support.", pointB:"HIGH-RISK — Possible ruptured ectopic pregnancy.", resources:"N/A", takeaway:"Suspected ectopic with hemodynamic changes is ESI 2." },
+  { id:3, domain:"Medical", domainClass:"med", patient:"19yo Male", arrival:"Walk-in", cc:"Twisted right ankle playing basketball", notes:["Lateral malleolus swelling, bears partial weight, neurovascularly intact."], pmh:"None", pain:"NKDA • Pain: 10/10", vitals:{hr:"82 bpm",bp:"124/76",rr:"16 /min",spo2:"99% RA",temp:"36.9°C (98.4°F)",abn:[]}, correctEsi:4, pointA:"No immediate intervention.", pointB:"Not high-risk; isolated extremity pain.", resources:"1 Resource — Ankle X-ray (splint/PO meds = 0).", takeaway:"10/10 ankle pain alone does not force ESI 2." },
+  { id:4, domain:"Medical", domainClass:"med", patient:"68yo Male", arrival:"EMS", cc:"Unresponsive after opioid overdose", notes:["Obtunded, agonal breathing, pinpoint pupils, snoring airway."], pmh:"SUD • Unknown", pain:"NKDA • GCS 6", vitals:{hr:"54 bpm",bp:"98/58",rr:"6 /min",spo2:"81% RA",temp:"36.2°C (97.2°F)",abn:["hr","rr","spo2"]}, correctEsi:1, pointA:"YES — Immediate BVM/airway and naloxone.", pointB:"Stopped at A.", resources:"N/A", takeaway:"Apnea/severe hypoxia is ESI 1." },
+  { id:5, domain:"Pediatric", domainClass:"peds", patient:"21-day-old Female", arrival:"Walk-in", cc:"Fever at home", notes:["Rectal temp 38.3°C; alert, consolable, feeding slightly less."], pmh:"FTVD, GBS-", pain:"NKDA • FLACC 2/10", vitals:{hr:"156 bpm",bp:"78/48",rr:"38 /min",spo2:"98% RA",temp:"38.3°C (100.9°F)",abn:["temp"]}, correctEsi:2, pointA:"No immediate resuscitation.", pointB:"HIGH-RISK — Neonate (<28d) with fever ≥ 38.0°C.", resources:"N/A", takeaway:"Neonatal fever is automatically ESI 2." },
+  { id:6, domain:"Medical", domainClass:"med", patient:"44yo Female", arrival:"Walk-in", cc:"RUQ abdominal pain and nausea", notes:["Post-prandial RUQ ache, vomited once, afebrile."], pmh:"Obesity", pain:"PCN • Pain: 5/10", vitals:{hr:"86 bpm",bp:"130/80",rr:"16 /min",spo2:"99% RA",temp:"37.1°C (98.8°F)",abn:[]}, correctEsi:3, pointA:"No immediate intervention.", pointB:"Not high-risk.", resources:"≥ 2 Resources — Labs + RUQ US + IV meds.", takeaway:"Stable abdominal workup needing ≥2 resources is ESI 3." },
+  { id:7, domain:"Medical", domainClass:"med", patient:"28yo Male", arrival:"Walk-in", cc:"Sore throat and mild congestion", notes:["Mild pharyngitis, normal voice, no drooling or exudates."], pmh:"None", pain:"NKDA • Pain: 2/10", vitals:{hr:"76 bpm",bp:"118/74",rr:"14 /min",spo2:"99% RA",temp:"37.2°C (99.0°F)",abn:[]}, correctEsi:5, pointA:"None.", pointB:"Low risk.", resources:"0 Resources — Exam/supportive care only.", takeaway:"Uncomplicated URI is ESI 5." },
+  { id:8, domain:"Medical", domainClass:"med", patient:"54yo Female", arrival:"Walk-in", cc:"Productive cough and SOB", notes:["COPD flare; speaking full sentences with mild wheezes."], pmh:"COPD, HTN", pain:"NKDA • Pain: 0/10", vitals:{hr:"114 bpm",bp:"138/84",rr:"24 /min",spo2:"90% RA",temp:"38.1°C (100.6°F)",abn:["hr","rr","spo2"]}, correctEsi:2, pointA:"Not in arrest.", pointB:"Danger zone vitals upgrade ESI 3 → 2.", resources:"Decision Point D triggered.", takeaway:"Adult danger-zone vitals upgrade ESI 3 to ESI 2." },
+  { id:9, domain:"Trauma", domainClass:"trauma", patient:"32yo Male", arrival:"Walk-in", cc:"Forearm laceration", notes:["3 cm superficial cut, bleeding controlled, NV intact."], pmh:"None", pain:"NKDA • Pain: 3/10", vitals:{hr:"78 bpm",bp:"122/76",rr:"14 /min",spo2:"99% RA",temp:"36.8°C (98.2°F)",abn:[]}, correctEsi:4, pointA:"Bleeding controlled.", pointB:"Low risk.", resources:"1 Resource — Simple repair (tetanus = 0).", takeaway:"Simple laceration repair is ESI 4." },
+  { id:10, domain:"Medical", domainClass:"med", patient:"58yo Female", arrival:"Walk-in", cc:"Fever during chemotherapy", notes:["Chemo 9 days ago; chills and fever 38.4°C."], pmh:"Breast CA", pain:"Sulfa • Pain: 1/10", vitals:{hr:"106 bpm",bp:"116/72",rr:"18 /min",spo2:"98% RA",temp:"38.4°C (101.1°F)",abn:["hr","temp"]}, correctEsi:2, pointA:"Stable.", pointB:"HIGH-RISK — Possible neutropenic fever.", resources:"N/A", takeaway:"Neutropenic fever requires rapid antibiotics (ESI 2)." },
+  { id:11, domain:"Medical", domainClass:"med", patient:"36yo Male", arrival:"Walk-in", cc:"Severe left flank pain", notes:["Writhing, diaphoretic, colicky pain radiating to groin."], pmh:"Kidney stones", pain:"NKDA • Pain: 10/10", vitals:{hr:"108 bpm",bp:"156/94",rr:"20 /min",spo2:"99% RA",temp:"36.9°C (98.4°F)",abn:["hr"]}, correctEsi:2, pointA:"None.", pointB:"Severe systemic pain/distress.", resources:"N/A", takeaway:"Acute renal colic with distress is ESI 2." },
+  { id:12, domain:"Medical", domainClass:"med", patient:"74yo Female", arrival:"EMS", cc:"Right weakness and slurred speech", notes:["Last known well 35 min ago; facial droop and arm drift."], pmh:"A-fib, HTN", pain:"NKDA • Pain: 0/10", vitals:{hr:"92 bpm",bp:"178/96",rr:"16 /min",spo2:"96% RA",temp:"36.7°C (98.1°F)",abn:[]}, correctEsi:2, pointA:"Airway intact.", pointB:"HIGH-RISK — Acute stroke window.", resources:"N/A", takeaway:"Acute stroke alert is ESI 2." },
+  { id:13, domain:"Pediatric", domainClass:"peds", patient:"16yo Male", arrival:"Walk-in", cc:"Severe left scrotal pain", notes:["2 hrs severe pain, high-riding tender testicle."], pmh:"None", pain:"NKDA • Pain: 9/10", vitals:{hr:"102 bpm",bp:"128/78",rr:"18 /min",spo2:"99% RA",temp:"36.8°C (98.2°F)",abn:["hr"]}, correctEsi:2, pointA:"None.", pointB:"HIGH-RISK — Suspected testicular torsion.", resources:"N/A", takeaway:"Torsion is time-critical ESI 2." },
+  { id:14, domain:"Medical", domainClass:"med", patient:"25yo Female", arrival:"Walk-in", cc:"Dysuria and frequency", notes:["No fever or flank pain; mild suprapubic tenderness."], pmh:"None", pain:"Nitrofurantoin • 3/10", vitals:{hr:"78 bpm",bp:"114/70",rr:"14 /min",spo2:"99% RA",temp:"36.9°C (98.4°F)",abn:[]}, correctEsi:4, pointA:"None.", pointB:"Low risk.", resources:"1 Resource — Urinalysis.", takeaway:"Uncomplicated UTI needing UA is ESI 4." },
+  { id:15, domain:"Medical", domainClass:"med", patient:"41yo Female", arrival:"EMS", cc:"Anaphylaxis after shrimp", notes:["Lip swelling, stridor, wheezing, hypotension."], pmh:"Shellfish allergy", pain:"Shellfish • 4/10", vitals:{hr:"132 bpm",bp:"84/50",rr:"28 /min",spo2:"89% RA",temp:"36.7°C (98.1°F)",abn:["hr","bp","rr","spo2"]}, correctEsi:1, pointA:"YES — Immediate epinephrine/airway/shock care.", pointB:"Stopped at A.", resources:"N/A", takeaway:"Anaphylactic shock with airway risk is ESI 1." },
+  { id:16, domain:"Medical", domainClass:"med", patient:"49yo Male", arrival:"Walk-in", cc:"Abscess wound check", notes:["48h post-I&D packing removal; improving."], pmh:"None", pain:"NKDA • Pain: 1/10", vitals:{hr:"74 bpm",bp:"126/78",rr:"14 /min",spo2:"99% RA",temp:"36.8°C (98.2°F)",abn:[]}, correctEsi:5, pointA:"None.", pointB:"Low risk.", resources:"0 Resources — Recheck.", takeaway:"Routine wound check is ESI 5." },
+  { id: 17, domain:"Medical", domainClass:"med", patient:"79yo Male", arrival:"Family", cc:"New confusion and weakness", notes:["Disoriented today, lethargic, no focal deficit."], pmh:"HTN, BPH", pain:"NKDA • Pain: 0/10", vitals:{hr:"96 bpm",bp:"106/64",rr:"20 /min",spo2:"95% RA",temp:"38.2°C (100.8°F)",abn:["temp"]}, correctEsi:2, pointA:"Stable.", pointB:"New confusion/lethargy.", resources:"N/A", takeaway:"Acute mental status change is ESI 2." },
+  { id: 18, domain:"Pediatric", domainClass:"peds", patient:"2yo Male", arrival:"Walk-in", cc:"Fever and ear tugging", notes:["Consolable, hydrated, no retractions."], pmh:"Immunized", pain:"NKDA • FLACC 3/10", vitals:{hr:"136 bpm",bp:"94/60",rr:"26 /min",spo2:"99% RA",temp:"38.5°C (101.3°F)",abn:["temp"]}, correctEsi:5, pointA:"None.", pointB:"Not high-risk; age-appropriate vitals.", resources:"0 Resources — Exam/PO meds.", takeaway:"Uncomplicated AOM in toddler is ESI 5." },
+  { id: 19, domain:"Medical", domainClass:"med", patient:"66yo Female", arrival:"Walk-in", cc:"Bright red blood per rectum", notes:["3 episodes today; pale, mild weakness."], pmh:"CAD, ASA", pain:"NKDA • Pain: 0/10", vitals:{hr:"112 bpm",bp:"102/62",rr:"18 /min",spo2:"97% RA",temp:"36.6°C (97.9°F)",abn:["hr"]}, correctEsi:2, pointA:"Alert.", pointB:"HIGH-RISK — Active GI bleed with tachycardia.", resources:"N/A", takeaway:"Active GI bleed with hemodynamic strain is ESI 2." },
+  { id: 20, domain:"Medical", domainClass:"med", patient:"51yo Male", arrival:"Walk-in", cc:"Polydipsia, nausea, POC glucose HI", notes:["Off insulin 3 days; Kussmaul breathing."], pmh:"T1DM", pain:"NKDA • Pain: 1/10", vitals:{hr:"110 bpm",bp:"118/74",rr:"24 /min",spo2:"99% RA",temp:"36.8°C (98.2°F)",abn:["hr","rr"]}, correctEsi:2, pointA:"Stable.", pointB:"HIGH-RISK — Suspected DKA.", resources:"N/A", takeaway:"Suspected DKA is ESI 2." },
+  { id: 21, domain:"Pediatric", domainClass:"peds", patient:"4-month-old Male", arrival:"Walk-in", cc:"Guarding left arm; ear & chest bruises", notes:["Non-cruising infant with pinna and torso bruising."], pmh:"Healthy", pain:"NKDA • FLACC 5/10", vitals:{hr:"142 bpm",bp:"86/52",rr:"32 /min",spo2:"99% RA",temp:"36.9°C (98.4°F)",abn:[]}, correctEsi:2, pointA:"Stable.", pointB:"HIGH-RISK — Sentinel NAT bruising (TEN-4-FACESp).", resources:"N/A", takeaway:"Suspected NAT is high-risk ESI 2." },
+  { id: 22, domain:"Pediatric", domainClass:"peds", patient:"2yo Female", arrival:"Family", cc:"Swallowed coin battery 20 min ago", notes:["20mm lithium battery; mild drooling, no stridor."], pmh:"None", pain:"NKDA • FLACC 2/10", vitals:{hr:"128 bpm",bp:"96/58",rr:"24 /min",spo2:"99% RA",temp:"36.8°C (98.2°F)",abn:[]}, correctEsi:2, pointA:"Airway patent.", pointB:"HIGH-RISK — Esophageal necrosis risk.", resources:"N/A", takeaway:"Button battery ingestion is ESI 2." },
+  { id: 23, domain:"Pediatric", domainClass:"peds", patient:"18-month-old Male", arrival:"Walk-in", cc:"Barking cough and resting stridor", notes:["Stridor at rest, retractions, HR > 160, RR > 40."], pmh:"None", pain:"NKDA • FLACC 4/10", vitals:{hr:"164 bpm",bp:"92/56",rr:"48 /min",spo2:"93% RA",temp:"38.0°C (100.4°F)",abn:["hr","rr"]}, correctEsi:2, pointA:"Alert.", pointB:"HIGH-RISK — Moderate/severe croup + danger zone vitals.", resources:"N/A", takeaway:"Resting stridor + retractions is ESI 2." },
+  { id: 24, domain:"Pediatric", domainClass:"peds", patient:"3yo Female", arrival:"Walk-in", cc:"Pronated arm after traction pull", notes:["Happy at rest; classic nursemaid's elbow."], pmh:"None", pain:"NKDA • FLACC 1/10", vitals:{hr:"112 bpm",bp:"98/62",rr:"22 /min",spo2:"99% RA",temp:"36.8°C (98.2°F)",abn:[]}, correctEsi:5, pointA:"None.", pointB:"Low risk.", resources:"0 Resources — Clinical reduction only.", takeaway:"Nursemaid's elbow reduction is ESI 5." },
+  { id: 25, domain:"Trauma", domainClass:"trauma", patient:"82yo Female", arrival:"EMS", cc:"Fall on Apixaban, forehead strike", notes:["GCS 15; high risk for occult ICH."], pmh:"A-fib • Apixaban", pain:"NKDA • Pain: 2/10", vitals:{hr:"80 bpm",bp:"144/82",rr:"16 /min",spo2:"97% RA",temp:"36.7°C (98.1°F)",abn:[]}, correctEsi:2, pointA:"Stable.", pointB:"HIGH-RISK — Anticoagulated head trauma.", resources:"N/A", takeaway:"Anticoagulated head injury is ESI 2." },
+  { id: 26, domain:"Trauma", domainClass:"trauma", patient:"34yo Male", arrival:"EMS", cc:"High-speed MVC, unstable pelvis", notes:["Hemorrhagic shock: BP 82/48, HR 136."], pmh:"Unknown", pain:"NKDA • Pain: 9/10", vitals:{hr:"136 bpm",bp:"82/48",rr:"28 /min",spo2:"93% NRB",temp:"36.0°C (96.8°F)",abn:["hr","bp","rr"]}, correctEsi:1, pointA:"YES — Immediate MTP/hemorrhage resuscitation.", pointB:"Stopped at A.", resources:"N/A", takeaway:"Traumatic shock is ESI 1." },
+  { id: 27, domain:"Trauma", domainClass:"trauma", patient:"29yo Male", arrival:"Walk-in", cc:"Paint-gun finger puncture", notes:["Tiny 2mm wound; tight, throbbing finger."], pmh:"None", pain:"NKDA • Pain: 8/10", vitals:{hr:"96 bpm",bp:"134/82",rr:"16 /min",spo2:"99% RA",temp:"36.8°C (98.2°F)",abn:[]}, correctEsi:2, pointA:"None.", pointB:"HIGH-RISK — High-pressure injection injury.", resources:"N/A", takeaway:"High-pressure injection injury is ESI 2." },
+  { id: 28, domain:"Behavioral Health", domainClass:"psych", patient:"24yo Female", arrival:"Family", cc:"Suicidal intent with pills in hand", notes:["Calm at triage; sent goodbye texts."], pmh:"MDD", pain:"NKDA • Pain: 0/10", vitals:{hr:"88 bpm",bp:"118/72",rr:"16 /min",spo2:"99% RA",temp:"36.8°C (98.2°F)",abn:[]}, correctEsi:2, pointA:"No ingestion yet.", pointB:"HIGH-RISK — Active SI with plan/means.", resources:"N/A", takeaway:"Active SI with means is ESI 2." },
+  { id: 29, domain:"Behavioral Health", domainClass:"psych", patient:"31yo Male", arrival:"EMS / Police", cc:"Violent agitation and hyperthermia", notes:["Temp 40.2°C, HR 168, BP 188/104."], pmh:"Unknown", pain:"NKDA • Unable", vitals:{hr:"168 bpm",bp:"188/104",rr:"32 /min",spo2:"95% RA",temp:"40.2°C (104.4°F)",abn:["hr","bp","rr","temp"]}, correctEsi:1, pointA:"YES — Emergent sedation, cooling, resuscitation.", pointB:"Stopped at A.", resources:"N/A", takeaway:"Severe hyperthermia/delirium is ESI 1." },
+  { id: 30, domain:"Behavioral Health", domainClass:"psych", patient:"38yo Male", arrival:"Walk-in", cc:"Sertraline refill request", notes:["Asymptomatic; denies SI/HI."], pmh:"GAD, MDD", pain:"NKDA • Pain: 0/10", vitals:{hr:"72 bpm",bp:"120/76",rr:"14 /min",spo2:"99% RA",temp:"36.7°C (98.1°F)",abn:[]}, correctEsi:5, pointA:"None.", pointB:"No SI/HI.", resources:"0 Resources — Bridge Rx.", takeaway:"Routine med refill without SI/HI is ESI 5." }
+];
+
+let sessionCases=[], currentIndex=0, results=[], streak=0, bestStreak=0, mode="standard", timerInterval=null, timeLeft=90, answeredCurrent=false;
+
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function startGame(selectedMode){
+  mode=selectedMode; results=[]; streak=0; bestStreak=0; currentIndex=0;
+  sessionCases = selectedMode==="standard" ? shuffle(CASES).slice(0,10) : shuffle(CASES);
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("summaryScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+  clearInterval(timerInterval);
+  const tb=document.getElementById("timerBox");
+  if(mode==="rush"){
+    timeLeft=90; tb.classList.remove("hidden"); updateTimer();
+    timerInterval=setInterval(()=>{ timeLeft--; updateTimer(); if(timeLeft<=0){ clearInterval(timerInterval); endGame(); } },1000);
+  } else tb.classList.add("hidden");
+  renderCase();
+}
+function updateTimer(){
+  const tb=document.getElementById("timerBox");
+  const m=String(Math.floor(timeLeft/60)).padStart(2,"0"), s=String(timeLeft%60).padStart(2,"0");
+  tb.textContent=`${m}:${s}`; tb.classList.toggle("safe", timeLeft>20);
+}
+function renderCase(){
+  answeredCurrent=false;
+  const c=sessionCases[currentIndex];
+  document.getElementById("hudProgress").textContent = mode==="rush" ? `Patient #${currentIndex+1}` : `${currentIndex+1} / ${sessionCases.length}`;
+  document.getElementById("hudAccuracy").textContent = results.length ? Math.round(results.filter(r=>r.correct).length/results.length*100)+"%" : "100%";
+  document.getElementById("hudStreak").textContent = streak;
+  document.getElementById("ptHeader").textContent = c.patient;
+  const db=document.getElementById("ptDomain"); db.textContent=c.domain; db.className=`domain-badge ${c.domainClass}`;
+  document.getElementById("ptArrival").textContent = `Arrival: ${c.arrival}`;
+  document.getElementById("ptCC").textContent = c.cc;
+  document.getElementById("ptNotes").innerHTML = c.notes.map(p=>`<p>${p}</p>`).join("");
+  document.getElementById("ptPMH").textContent = c.pmh;
+  document.getElementById("ptPain").textContent = c.pain;
+  const v=c.vitals;
+  document.getElementById("vitalsGrid").innerHTML = [
+    ["hr","Heart Rate",v.hr],["bp","Blood Pressure",v.bp],["rr","Resp Rate",v.rr],["spo2","SpO2",v.spo2],["temp","Temperature",v.temp]
+  ].map(([k,l,val])=>`<div class="vital-item ${v.abn.includes(k)?"abnormal":""}"><div class="vital-name">${l}</div><div class="vital-val">${val}</div></div>`).join("");
+  document.querySelectorAll(".esi-btn").forEach(b=>b.disabled=false);
+  document.getElementById("feedbackBox").classList.add("hidden");
+}
+function submitAnswer(chosenEsi){
+  if(answeredCurrent) return; answeredCurrent=true;
+  const c=sessionCases[currentIndex], isCorrect=chosenEsi===c.correctEsi, isUnder=chosenEsi>c.correctEsi;
+  if(isCorrect){ streak++; if(streak>bestStreak) bestStreak=streak; } else streak=0;
+  results.push({patient:c.patient,domain:c.domain,cc:c.cc,chosen:chosenEsi,correctEsi:c.correctEsi,correct:isCorrect,under:isUnder});
+  document.getElementById("hudAccuracy").textContent = Math.round(results.filter(r=>r.correct).length/results.length*100)+"%";
+  document.getElementById("hudStreak").textContent = streak;
+  document.querySelectorAll(".esi-btn").forEach(b=>b.disabled=true);
+  const fb=document.getElementById("feedbackBox"), t=document.getElementById("fbTitle"), p=document.getElementById("fbPill");
+  fb.className="feedback-box "+(isCorrect?"feedback-correct":isUnder?"feedback-under":"feedback-over");
+  p.className="feedback-pill "+(isCorrect?"pill-correct":isUnder?"pill-under":"pill-over");
+  if(isCorrect){ t.textContent=`Correct — ESI Level ${c.correctEsi}`; p.textContent="Exact Acuity Match"; }
+  else if(isUnder){ t.textContent=`Under-Triaged (You: ESI ${chosenEsi} → Correct: ESI ${c.correctEsi})`; p.textContent="Patient Safety Risk"; }
+  else { t.textContent=`Over-Triaged (You: ESI ${chosenEsi} → Correct: ESI ${c.correctEsi})`; p.textContent="Resource Over-Allocation"; }
+  document.getElementById("fbSummary").textContent = c.takeaway;
+  document.getElementById("fbBreakdown").innerHTML = `<strong>ESI Algorithm Breakdown:</strong><ul><li><strong>Point A:</strong> ${c.pointA}</li><li><strong>Point B:</strong> ${c.pointB}</li><li><strong>Points C &amp; D:</strong> ${c.resources}</li></ul>`;
+  document.getElementById("nextBtn").textContent = currentIndex+1>=sessionCases.length ? "View Shift Debrief →" : "Next Patient →";
+  fb.classList.remove("hidden");
+}
+function nextCase(){ currentIndex++; if(currentIndex>=sessionCases.length) endGame(); else renderCase(); }
+function endGame(){
+  clearInterval(timerInterval);
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("summaryScreen").classList.remove("hidden");
+  const total=results.length, ok=results.filter(r=>r.correct).length, under=results.filter(r=>r.under).length, over=results.filter(r=>!r.correct&&!r.under).length;
+  document.getElementById("sumScore").textContent = total ? `${Math.round(ok/total*100)}% (${ok}/${total})` : "0%";
+  document.getElementById("sumUnder").textContent = under; document.getElementById("sumOver").textContent = over; document.getElementById("sumStreak").textContent = bestStreak;
+  document.getElementById("coachingTip").innerHTML = under>0 ? `<strong>Educator Focus:</strong> ${under} under-triage event(s). Review Decision Points B and D.` : over>0 ? `<strong>Zero Under-Triage:</strong> ${over} over-triage event(s). Check resource counts (Point C).` : `<strong>Outstanding Accuracy!</strong> Zero under-triage errors.`;
+  document.getElementById("reviewTableBody").innerHTML = results.map(r=>`<tr><td><strong>${r.patient}</strong></td><td>${r.domain}</td><td>${r.cc}</td><td>ESI ${r.chosen}</td><td><strong>ESI ${r.correctEsi}</strong></td><td><span class="feedback-pill ${r.correct?"pill-correct":r.under?"pill-under":"pill-over"}">${r.correct?"Exact":r.under?"Under-Triaged":"Over-Triaged"}</span></td></tr>`).join("");
+}
+function returnHome(){ clearInterval(timerInterval); document.getElementById("gameScreen").classList.add("hidden"); document.getElementById("summaryScreen").classList.add("hidden"); document.getElementById("startScreen").classList.remove("hidden"); }
+function toggleRefModal(){ document.getElementById("refModal").classList.toggle("open"); }
+</script>
+</body>
+</html>
 
