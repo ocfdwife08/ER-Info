@@ -215,6 +215,8 @@
   </div>
   <div class="header-actions">
     <button class="btn-ghost" onclick="toggleRefModal()">ESI Quick-Reference Guide</button>
+        <button class="btn-ghost" onclick="toggleQrModal()">QR Code</button>
+
     <button class="btn-ghost" id="quitBtn" onclick="returnHome()">Menu</button>
   </div>
 </header>
@@ -565,7 +567,55 @@ function endGame(){
 }
 function returnHome(){ clearInterval(timerInterval); document.getElementById("gameScreen").classList.add("hidden"); document.getElementById("summaryScreen").classList.add("hidden"); document.getElementById("startScreen").classList.remove("hidden"); }
 function toggleRefModal(){ document.getElementById("refModal").classList.toggle("open"); }
+  <div class="modal-backdrop" id="qrModal" onclick="if(event.target===this) toggleQrModal()">
+  <div class="modal" style="max-width:420px;text-align:center;">
+    <div class="modal-head">
+      <h3>Staff QR Code</h3>
+      <button class="close-btn" onclick="toggleQrModal()">Close &times;</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px;">
+      Scan to open the ESI Triage Simulator on a phone or workstation:
+    </p>
+    <div id="qrCanvasWrap" style="display:flex;justify-content:center;margin:12px 0 16px;"></div>
+    <div style="font-size:12.5px;word-break:break-all;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:14px;">
+      https://ocfdwife08.github.io/ER-Info/esi-triage/
+    </div>
+    <button class="btn-primary" onclick="copyQrLink()">Copy Link</button>
+  </div>
+</div>
+
 </script>
+  const ESI_URL = "https://ocfdwife08.github.io/ER-Info/esi-triage/";
+
+function toggleQrModal() {
+  const modal = document.getElementById("qrModal");
+  modal.classList.toggle("open");
+  if (modal.classList.contains("open")) {
+    renderQrCode();
+  }
+}
+
+function renderQrCode() {
+  const wrap = document.getElementById("qrCanvasWrap");
+  if (wrap.dataset.rendered === "1") return;
+  const img = document.createElement("img");
+  img.alt = "QR code for ESI Triage Simulator";
+  img.width = 210;
+  img.height = 210;
+  img.style.borderRadius = "10px";
+  img.style.border = "1px solid #e2e8f0";
+  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=" + encodeURIComponent(ESI_URL);
+  wrap.innerHTML = "";
+  wrap.appendChild(img);
+  wrap.dataset.rendered = "1";
+}
+
+function copyQrLink() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ESI_URL).then(() => alert("Link copied!"));
+  }
+}
+
 </body>
 </html>
 
